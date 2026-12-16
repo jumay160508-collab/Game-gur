@@ -1,0 +1,32 @@
+name: rip
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  rip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil game dan AssetRipper
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download alpha2.0-original -R "$GITHUB_REPOSITORY" -p '*.7z*' -D dl
+          7z x dl/*.7z* -ogame
+          gh release download -R AssetRipper/AssetRipper -p 'AssetRipper_linux_x64.zip'
+          unzip -q AssetRipper_linux_x64.zip -d ar
+      - name: Ekstrak aset
+        run: |
+          chmod +x ar/AssetRipper.GUI.Free
+          ./ar/AssetRipper.GUI.Free --headless --port 5000 > ar.log 2>&1 &
+          sleep 15
+          DATA=$(find "$PWD/game" -type d -name hime_alpha_Data | head -1)
+          test -n "$DATA"
+          curl -sS --fail-with-body --data-urlencode "path=$DATA" http://localhost:5000/LoadFolder
+          curl -sS --fail-with-body --data-urlencode "path=$PWD/hasil" http://localhost:5000/Export/UnityProject
+          sleep 30
+          cat ar.log
+          test -n "$(ls -A hasil)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hasil-rip
+          path: hasil
