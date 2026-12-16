@@ -12,8 +12,9 @@ jobs:
         run: |
           gh release download alpha2.0-original -R "$GITHUB_REPOSITORY" -p '*.7z*' -D dl
           7z x dl/*.7z* -ogame
-          gh release download -R AssetRipper/AssetRipper -p 'AssetRipper_linux_x64.zip'
-          unzip -q AssetRipper_linux_x64.zip -d ar
+          gh release download -R AssetRipper/AssetRipper -p 'AssetRipper_linux_x64.tar.xz'
+          mkdir -p ar
+          tar -xJf AssetRipper_linux_x64.tar.xz -C ar
       - name: Ekstrak aset
         run: |
           chmod +x ar/AssetRipper.GUI.Free
